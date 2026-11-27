@@ -157,6 +157,7 @@ CREATE TABLE IF NOT EXISTS vendors (
   phone TEXT,
   email TEXT,
   notes TEXT,
+  color TEXT NOT NULL DEFAULT 'sky',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
