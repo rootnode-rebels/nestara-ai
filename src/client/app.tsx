@@ -18,6 +18,7 @@ import { LeasesPage } from "./components/leases/leases-page";
 import { RentPage } from "./components/rent/rent-page";
 import { ApplicationsPage } from "./components/applications/applications-page";
 import { DocumentsPage } from "./components/documents/documents-page";
+import { LedgerExplorerPage } from "./components/ledger/ledger-explorer-page";
 import { SettingsPage } from "./components/settings/settings-page";
 import { Button } from "./components/ui/button";
 import { ShieldCheck, Lock } from "lucide-react";
@@ -33,6 +34,7 @@ const LANDLORD_PORTFOLIO: AppNavItem[] = [
 const LANDLORD_OPERATIONS: AppNavItem[] = [
   { id: "applications", label: "Applications", href: "/applications", icon: "clipboard-list", color: "blue" },
   { id: "documents", label: "Verify Documents", href: "/documents", icon: "file-check", color: "green" },
+  { id: "ledger", label: "Distributed Ledger", href: "/ledger", icon: "shield", color: "green" },
   { id: "rent", label: "Rent Ledger", href: "/rent", icon: "dollar-sign", color: "amber" },
   { id: "portal", label: "Resident Portal", href: "/portal", icon: "key", color: "violet" },
 ];
@@ -43,6 +45,7 @@ const LANDLORD_ADMIN: AppNavItem[] = [
 
 const PUBLIC_DISCOVERY: AppNavItem[] = [
   { id: "explore", label: "Discover Residences", href: "/explore", icon: "compass", color: "green", home: true },
+  { id: "ledger", label: "Distributed Ledger", href: "/ledger", icon: "shield", color: "green" },
   { id: "portal", label: "Resident Portal", href: "/portal", icon: "key", color: "violet" },
   { id: "dashboard", label: "Owner & Landlord Hub", href: "/dashboard", icon: "building-2", color: "blue" },
 ];
@@ -80,7 +83,7 @@ export function App() {
         navigate("/portal");
         return;
       } else if (auth.user.role === "landlord" || auth.user.role === "admin") {
-        if (path === "/" || path === "/explore") {
+        if (path === "/" || path === "/explore" || path === "/portal") {
           navigate("/dashboard");
           return;
         }
@@ -157,37 +160,6 @@ export function App() {
                   onNavigate={(item) => navigate(item.href ?? (auth.user?.role === "tenant" ? "/portal" : isLandlordOrAdmin ? "/dashboard" : "/explore"))}
                 />
               </div>
-
-              {/* Nordic Privacy & Security Assurance Box */}
-              <div className="hidden md:flex flex-col gap-2 p-3 m-3 rounded-lg border border-border bg-card/60 text-xs">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-semibold text-foreground text-xs">
-                    <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Personal Data Guard</span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    RLS Active
-                  </span>
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Hardware-isolated session. Tenant PII and financials protected via strict Row-Level Security.
-                </p>
-                <div className="pt-2 border-t border-border space-y-1">
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>Encryption</span>
-                    <span className="font-medium text-foreground">AES-256 GCM</span>
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>Privacy Norm</span>
-                    <span className="font-medium text-foreground">Zero PII Leakage</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="hidden md:block p-3 border-t border-border/60">
-                <UserNav />
-              </div>
             </div>
           )}
           <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -227,6 +199,7 @@ export function App() {
                 {route.name === "leases" && <LeasesPage navigate={navigate} />}
                 {route.name === "applications" && <ApplicationsPage navigate={navigate} />}
                 {route.name === "documents" && <DocumentsPage navigate={navigate} />}
+                {route.name === "ledger" && <LedgerExplorerPage />}
                 {route.name === "rent" && <RentPage />}
                 {route.name === "settings" && <SettingsPage />}
                 {route.name === "not-found" && (

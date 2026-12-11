@@ -391,7 +391,7 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
 
   return (
     <PageShell
-      title="Curated Living in Bengaluru"
+      title="Curated Residences"
       meta={`${listings.length} verified residences · Direct Owner Listings`}
       width="max-w-7xl"
       actions={

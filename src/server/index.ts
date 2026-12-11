@@ -39,7 +39,8 @@ app.use("/api/*", cors({
       origin.endsWith(".ngrok-free.dev") ||
       origin.endsWith(".ngrok.io") ||
       origin.endsWith(".pages.dev") ||
-      origin.endsWith(".workers.dev")
+      origin.endsWith(".workers.dev") ||
+      origin.endsWith(".trycloudflare.com")
     ) {
       return origin;
     }
@@ -2887,6 +2888,96 @@ app.put("/api/settings", async (c) => {
   const out: Record<string, string> = { ...DEFAULT_SETTINGS };
   for (const r of rows) out[r.key] = r.value;
   return c.json({ settings: out });
+});
+
+// ── Distributed Ledger & Consensus ─────────────────────────────────
+
+let simulatedFailoverActive = false;
+
+app.get("/api/ledger/overview", async (c) => {
+  const rows = await query<{
+    block_index: number;
+    block_hash: string;
+    previous_block_hash: string;
+    merkle_root: string;
+    validator_node: string;
+    document_uuid: string;
+    timestamp: string;
+    doc_type: string | null;
+    file_name: string | null;
+  }>(
+    `SELECT b.block_index, b.block_hash, b.previous_block_hash, b.merkle_root, b.validator_node, b.document_uuid, b.timestamp,
+            d.document_type as doc_type, d.file_name as file_name
+     FROM distributed_ledger_blocks b
+     LEFT JOIN documents d ON d.uuid = b.document_uuid
+     ORDER BY b.block_index DESC
+     LIMIT 20`
+  );
+
+  const topHeight = rows[0]?.block_index ?? 1;
+  const activeSigner = blockchainNetwork.getActiveSigningNode();
+
+  const nodes = [
+    {
+      id: "node-blr-01",
+      region: "ap-south-1 (Bengaluru)",
+      role: simulatedFailoverActive ? "Edge Replica" : "Primary",
+      status: simulatedFailoverActive ? "Failover" : "Synced",
+      latencyMs: simulatedFailoverActive ? 0 : 12,
+      blockHeight: topHeight,
+    },
+    {
+      id: "node-bom-02",
+      region: "ap-south-2 (Mumbai)",
+      role: simulatedFailoverActive ? "Primary" : "Edge Replica",
+      status: "Synced",
+      latencyMs: simulatedFailoverActive ? 14 : 18,
+      blockHeight: topHeight,
+    },
+    {
+      id: "node-fra-03",
+      region: "eu-central-1 (Frankfurt)",
+      role: "Edge Replica",
+      status: "Synced",
+      latencyMs: 44,
+      blockHeight: topHeight,
+    },
+    {
+      id: "node-iad-04",
+      region: "us-east-1 (Virginia)",
+      role: "Archive Validator",
+      status: "Synced",
+      latencyMs: 71,
+      blockHeight: topHeight,
+    },
+  ];
+
+  const blocks = rows.map((r) => ({
+    height: r.block_index,
+    hash: r.block_hash,
+    prevHash: r.previous_block_hash,
+    merkleRoot: r.merkle_root,
+    timestamp: r.timestamp,
+    validator: r.validator_node || activeSigner,
+    txCount: 1,
+    transactions: [
+      {
+        id: `tx-${r.block_index}`,
+        type: "DOC_VERIFIED" as const,
+        entity: r.file_name
+          ? `${r.file_name}${r.doc_type ? ` (${r.doc_type})` : ""}`
+          : `Document ${r.document_uuid.slice(0, 8)}…`,
+        sha256: r.block_hash,
+      },
+    ],
+  }));
+
+  return c.json({ nodes, blocks, failedOver: simulatedFailoverActive });
+});
+
+app.post("/api/ledger/failover", requireAuth, requireRoles("admin"), async (c) => {
+  simulatedFailoverActive = !simulatedFailoverActive;
+  return c.json({ failedOver: simulatedFailoverActive });
 });
 
 // ── Health ─────────────────────────────────────────────────────────
