@@ -13,10 +13,10 @@ Below is the comprehensive technical diagram illustrating how data flows from us
 ```mermaid
 flowchart TD
     %% CLIENT LAYER
-    subgraph ClientLayer["🖥️ Frontend Client Layer (React 18 + Vite 6 + Tailwind)"]
-        UI_Visitor["Public Visitor<br/>(/explore, /apply)"]
-        UI_Landlord["Landlord Command Center<br/>(/dashboard, /tenants, /leases, /documents)"]
-        UI_Tenant["Resident Self-Service<br/>(/portal, /maintenance)"]
+    subgraph ClientLayer["🖥️ Frontend Client Layer (React 19 + Vite 6 + Tailwind v4)"]
+        UI_Visitor["Public Visitor<br/>(/explore, /ledger)"]
+        UI_Landlord["Landlord & Admin Hub<br/>(/dashboard, /tenants, /leases, /documents, /ledger)"]
+        UI_Tenant["Resident Self-Service<br/>(/portal)"]
         State_Auth["useAuth() Provider<br/>(In-Memory + Cookie)"]
         State_App["useAppState() Hook<br/>(Client Cache & Optimistic UI)"]
         UI_Visitor --> State_Auth
