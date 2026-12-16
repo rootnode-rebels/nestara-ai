@@ -45,7 +45,14 @@ export function TenantDialog({ open, onOpenChange, tenant, onSaved }: Props) {
   }, [open, tenant]);
 
   async function save() {
-    if (!firstName.trim() || !lastName.trim()) return;
+    if (!firstName.trim() || !lastName.trim()) {
+      app.setError("First name and Last name are mandatory.");
+      return;
+    }
+    if (password.trim().length > 0 && password.trim().length < 6) {
+      app.setError("Initial Portal Password must be at least 6 characters (or leave blank for default Password123!).");
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -92,12 +99,12 @@ export function TenantDialog({ open, onOpenChange, tenant, onSaved }: Props) {
         <div className="grid gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="t-first">First name</Label>
-              <Input id="t-first" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+              <Label htmlFor="t-first">First name <span className="text-destructive">*</span></Label>
+              <Input id="t-first" required value={firstName} onChange={(e) => setFirstName(e.target.value)} />
             </div>
             <div>
-              <Label htmlFor="t-last">Last name</Label>
-              <Input id="t-last" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+              <Label htmlFor="t-last">Last name <span className="text-destructive">*</span></Label>
+              <Input id="t-last" required value={lastName} onChange={(e) => setLastName(e.target.value)} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -152,6 +159,12 @@ export function TenantDialog({ open, onOpenChange, tenant, onSaved }: Props) {
                 className="mt-1 h-8 text-xs bg-background/80"
               />
             </div>
+          </div>
+          <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs space-y-1">
+            <div className="font-semibold text-foreground">Mandatory KYC Files (Verify Documents)</div>
+            <p className="text-[11px] text-muted-foreground">
+              After creating the tenant, upload and verify their <strong>Aadhaar / Govt ID</strong> and <strong>Income Proof / Payslip</strong> in <strong>Verify Documents</strong> to seal them on the ledger.
+            </p>
           </div>
         </div>
         <DialogFooter className="mt-2">

@@ -866,6 +866,7 @@ interface FailedLoginTracker {
   lockedUntil?: number;
 }
 const failedLoginTracker = new Map<string, FailedLoginTracker>();
+const pendingLandlordEmails = new Set<string>();
 
 app.post("/api/auth/register", async (c) => {
   const parsed = await parseJson(c, RegisterInput);
@@ -943,12 +944,18 @@ app.post("/api/auth/register", async (c) => {
   const user = await get<UserRecord>("SELECT * FROM users WHERE lower(email) = ?", [normalizedEmail]);
   if (!user) return c.json({ error: "Failed to create user" }, 500);
 
+  const landlordRequestPending = role === "landlord" && finalRole !== "landlord";
+  if (landlordRequestPending) {
+    pendingLandlordEmails.add(normalizedEmail);
+  }
+
   const token = await generateToken(user, c);
   const isSecure = c.req.url.startsWith("https");
   c.header("Set-Cookie", `nestara_token=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${isSecure ? "; Secure" : ""}`);
 
   return c.json({
     token,
+    landlord_request_pending: landlordRequestPending,
     user: {
       id: user.id,
       email: user.email,
@@ -1511,9 +1518,9 @@ app.post("/api/tenants", async (c) => {
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
   const d = parsed.data;
   const result = await run(
-    `INSERT INTO tenants (first_name, last_name, email, phone, date_of_birth, emergency_contact, employer, monthly_income, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.first_name, d.last_name, d.email ?? null, d.phone ?? null, d.date_of_birth ?? null, d.emergency_contact ?? null, d.employer ?? null, d.monthly_income ?? null, d.notes ?? null],
+    `INSERT INTO tenants (first_name, last_name, email, phone, emergency_contact, employer, monthly_income, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.first_name, d.last_name, d.email ?? null, d.phone ?? null, d.emergency_contact ?? null, d.employer ?? null, d.monthly_income ?? null, d.notes ?? null],
   );
   const tenantId = Number(result.lastInsertRowid);
 
@@ -1534,7 +1541,7 @@ app.put("/api/tenants/:id", async (c) => {
   if (!id) return c.json({ error: "Invalid ID" }, 400);
   const parsed = await parseJson(c, TenantInput.partial());
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
-  const { password, ...tenantFields } = parsed.data;
+  const { password, date_of_birth: _dob, ...tenantFields } = parsed.data;
   const { sets, params } = buildUpdate(tenantFields);
   if (sets.length) {
     params.push(id);
@@ -2015,15 +2022,18 @@ app.post("/api/work-orders", async (c) => {
   const parsed = await parseJson(c, WorkOrderInput);
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
   const d = parsed.data;
+  if (d.property_id != null) {
+    const prop = await get<{ id: number }>("SELECT id FROM properties WHERE id = ?", [d.property_id]);
+    if (!prop) return c.json({ error: "Property not found" }, 404);
+  }
   const result = await run(
-    `INSERT INTO work_orders (property_id, unit_id, tenant_id, vendor_id, title, description, priority, status, scheduled_at, completed_at, cost, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO work_orders (property_id, unit_id, tenant_id, vendor_id, title, description, priority, status, completed_at, cost)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       d.property_id ?? null, d.unit_id ?? null, d.tenant_id ?? null, d.vendor_id ?? null,
       d.title, d.description ?? null,
       d.priority ?? "normal", d.status ?? "open",
-      d.scheduled_at ?? null, d.completed_at ?? null,
-      d.cost ?? null, d.notes ?? null,
+      d.completed_at ?? null, d.cost ?? null,
     ],
   );
   const row = await get(`${WO_SELECT} WHERE w.id = ?`, [result.lastInsertRowid]);
@@ -2978,6 +2988,66 @@ app.get("/api/ledger/overview", async (c) => {
 app.post("/api/ledger/failover", requireAuth, requireRoles("admin"), async (c) => {
   simulatedFailoverActive = !simulatedFailoverActive;
   return c.json({ failedOver: simulatedFailoverActive });
+});
+
+// ── Superadmin User & Landlord Provisioning ────────────────────────
+
+app.get("/api/admin/users", requireAuth, requireRoles("admin"), async (c) => {
+  const rows = await query<{
+    id: number;
+    email: string;
+    full_name: string;
+    role: string;
+    created_at: string;
+  }>("SELECT id, email, full_name, role, created_at FROM users ORDER BY id DESC LIMIT 100");
+  const users = rows.map((u) => ({
+    ...u,
+    pending_landlord: pendingLandlordEmails.has(u.email.toLowerCase()),
+  }));
+  return c.json({ users });
+});
+
+app.post("/api/admin/users", requireAuth, requireRoles("admin"), async (c) => {
+  const parsed = await parseJson(c, RegisterInput);
+  if (!parsed.ok) return c.json({ error: parsed.error }, 400);
+  const { email, password, full_name, role } = parsed.data;
+  const normalizedEmail = email.trim().toLowerCase();
+  const existing = await get<{ id: number }>("SELECT id FROM users WHERE lower(email) = ?", [normalizedEmail]);
+  if (existing) return c.json({ error: "An account with this email already exists" }, 409);
+
+  const { hash, salt } = await hashPassword(password);
+  const assignedRole = role ?? "landlord";
+  const result = await run(
+    "INSERT INTO users (email, password_hash, salt, full_name, role, token_version) VALUES (?, ?, ?, ?, ?, 1)",
+    [normalizedEmail, hash, salt, full_name.trim(), assignedRole]
+  );
+  const user = await get<{ id: number; email: string; full_name: string; role: string; created_at: string }>(
+    "SELECT id, email, full_name, role, created_at FROM users WHERE id = ?",
+    [result.lastInsertRowid]
+  );
+  return c.json({ user }, 201);
+});
+
+app.put("/api/admin/users/:id/role", requireAuth, requireRoles("admin"), async (c) => {
+  const id = intParam(c.req.param("id"));
+  if (!id) return c.json({ error: "Invalid user ID" }, 400);
+  const body = (await c.req.json().catch(() => ({}))) as { role?: string };
+  if (!body.role || !["tenant", "landlord", "admin"].includes(body.role)) {
+    return c.json({ error: "Invalid role" }, 400);
+  }
+  const r = await run(
+    "UPDATE users SET role = ?, token_version = token_version + 1 WHERE id = ?",
+    [body.role, id]
+  );
+  if (!r.changes) return c.json({ error: "User not found" }, 404);
+  const user = await get<{ id: number; email: string; full_name: string; role: string; created_at: string }>(
+    "SELECT id, email, full_name, role, created_at FROM users WHERE id = ?",
+    [id]
+  );
+  if (user) {
+    pendingLandlordEmails.delete(user.email.toLowerCase());
+  }
+  return c.json({ user });
 });
 
 // ── Health ─────────────────────────────────────────────────────────

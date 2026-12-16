@@ -12,8 +12,10 @@ import {
   Cpu,
   ArrowRight,
   ExternalLink,
+  UserCheck,
 } from "lucide-react";
 import { useApp } from "@/context";
+import { useAuth } from "@/hooks/use-auth";
 import { cn, colorClasses } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,14 +49,21 @@ const VENDOR_CATEGORIES: { value: VendorCategory; label: string }[] = [
 ];
 
 export function SettingsPage() {
+  const auth = useAuth();
+  const isAdmin = auth.user?.role === "admin";
   return (
     <PageShell
       title="Settings & System Architecture"
       meta="Distributed Database cluster, Blockchain ledger, and property policies"
       width="max-w-5xl"
     >
-        <Tabs defaultValue="architecture">
+        <Tabs defaultValue={isAdmin ? "approvals" : "architecture"}>
           <TabsList>
+            {isAdmin && (
+              <TabsTrigger value="approvals" className="gap-1.5">
+                <UserCheck className="h-3.5 w-3.5" /> Landlord & User Approvals
+              </TabsTrigger>
+            )}
             <TabsTrigger value="architecture" className="gap-1.5">
               <Database className="h-3.5 w-3.5" /> Distributed DB & Blockchain
             </TabsTrigger>
@@ -62,6 +71,11 @@ export function SettingsPage() {
             <TabsTrigger value="policy">Rent policy</TabsTrigger>
           </TabsList>
 
+          {isAdmin && (
+            <TabsContent value="approvals" className="mt-4">
+              <UserApprovalsTab />
+            </TabsContent>
+          )}
           <TabsContent value="architecture" className="mt-4">
             <ArchitectureTab />
           </TabsContent>
@@ -455,5 +469,168 @@ function PolicyTab() {
         <Button onClick={save} disabled={saving}>Save settings</Button>
       </div>
     </Card>
+  );
+}
+
+
+interface AdminUserRow {
+  id: number;
+  email: string;
+  full_name: string;
+  role: "tenant" | "landlord" | "admin";
+  pending_landlord?: boolean;
+  created_at: string;
+}
+
+function UserApprovalsTab() {
+  const app = useApp();
+  const [users, setUsers] = useState<AdminUserRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"landlord" | "tenant" | "admin">("landlord");
+  const [creating, setCreating] = useState(false);
+
+  async function loadUsers() {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/users", { credentials: "include" });
+      if (res.ok) {
+        const data = (await res.json()) as { users?: AdminUserRow[] };
+        setUsers(data.users ?? []);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  async function createAccount(e: React.FormEvent) {
+    e.preventDefault();
+    if (!fullName.trim() || !email.trim() || password.length < 6) {
+      app.setError("Full name, email, and password (min 6 chars) are required.");
+      return;
+    }
+    setCreating(true);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ full_name: fullName.trim(), email: email.trim(), password, role }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        app.setError(data.error ?? "Failed to create account");
+      } else {
+        setFullName("");
+        setEmail("");
+        setPassword("");
+        await loadUsers();
+      }
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function updateRole(userId: number, nextRole: "tenant" | "landlord" | "admin") {
+    const res = await fetch(`/api/admin/users/${userId}/role`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ role: nextRole }),
+    });
+    if (res.ok) {
+      await loadUsers();
+    } else {
+      app.setError("Failed to update user role");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card className="p-5 space-y-4">
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">Superadmin Account Provisioning</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            All Landlord and Admin accounts must be provisioned or approved by the Superadmin.
+          </p>
+        </div>
+        <form onSubmit={createAccount} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <Label htmlFor="adm-name" className="text-xs">Full name *</Label>
+            <Input id="adm-name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Owner name" />
+          </div>
+          <div>
+            <Label htmlFor="adm-email" className="text-xs">Email *</Label>
+            <Input id="adm-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="owner@example.com" />
+          </div>
+          <div>
+            <Label htmlFor="adm-pwd" className="text-xs">Password *</Label>
+            <Input id="adm-pwd" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Min 6 chars" />
+          </div>
+          <div>
+            <Label className="text-xs">Role</Label>
+            <Select value={role} onValueChange={(v) => setRole(v as "landlord" | "tenant" | "admin")}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="landlord">Landlord</SelectItem>
+                <SelectItem value="tenant">Tenant</SelectItem>
+                <SelectItem value="admin">Superadmin</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button type="submit" disabled={creating}>
+            {creating ? "Creating…" : "Create Account"}
+          </Button>
+        </form>
+      </Card>
+
+      <Card className="p-5 space-y-3">
+        <h3 className="text-sm font-semibold text-foreground">Registered Accounts ({users.length})</h3>
+        {loading ? (
+          <div className="text-xs text-muted-foreground">Loading accounts…</div>
+        ) : (
+          <div className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+            {users.map((u) => (
+              <div key={u.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-background/50 text-xs">
+                <div>
+                  <div className="font-medium text-foreground flex items-center gap-2">
+                    <span>{u.full_name}</span>
+                    {u.pending_landlord && (
+                      <Badge variant="outline" className="border-amber-500/50 text-amber-500 text-[10px]">
+                        Pending Landlord Request
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="text-muted-foreground">{u.email}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={u.role === "admin" ? "default" : u.role === "landlord" ? "secondary" : "outline"}>
+                    {u.role}
+                  </Badge>
+                  <Select value={u.role} onValueChange={(v) => updateRole(u.id, v as "tenant" | "landlord" | "admin")}>
+                    <SelectTrigger className="h-8 w-[130px] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="tenant">Tenant</SelectItem>
+                      <SelectItem value="landlord">Landlord</SelectItem>
+                      <SelectItem value="admin">Superadmin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
   );
 }

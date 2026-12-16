@@ -52,7 +52,7 @@ export function useAuthProvider(): AuthContextType {
   }, []);
 
   const register = useCallback(async (email: string, password: string, fullName: string, role: UserRole = "landlord") => {
-    const res = await api<AuthResponse>("POST", "/api/auth/register", {
+    const res = await api<AuthResponse & { landlord_request_pending?: boolean }>("POST", "/api/auth/register", {
       email,
       password,
       full_name: fullName,
@@ -62,7 +62,9 @@ export function useAuthProvider(): AuthContextType {
       setStoredToken(res.token);
     }
     setUser(res.user);
-    setIsAuthModalOpen(false);
+    if (!res.landlord_request_pending) {
+      setIsAuthModalOpen(false);
+    }
   }, []);
 
   const logout = useCallback(async () => {

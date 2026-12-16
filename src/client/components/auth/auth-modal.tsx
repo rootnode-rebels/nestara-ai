@@ -12,6 +12,7 @@ export function AuthModal() {
   const [role, setRole] = useState<UserRole>("landlord");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [landlordRequested, setLandlordRequested] = useState(false);
 
   if (!isAuthModalOpen) return null;
 
@@ -25,6 +26,9 @@ export function AuthModal() {
       } else {
         try {
           await register(email, password, fullName, role);
+          if (role === "landlord") {
+            setLandlordRequested(true);
+          }
         } catch (regErr: unknown) {
           const regMsg = regErr instanceof Error ? regErr.message : "";
           if (
@@ -97,6 +101,30 @@ export function AuthModal() {
           </div>
         </div>
 
+        {landlordRequested ? (
+          <div className="space-y-4 py-2 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-semibold text-foreground">Request Sent to Superadmin</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Your account has been created with <strong>Tenant</strong> access for now. Your request for <strong>Landlord</strong> permissions has been sent to the Superadmin for approval.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setLandlordRequested(false);
+                closeAuthModal();
+              }}
+              className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              Got it
+            </button>
+          </div>
+        ) : (
+        <>
         {/* Mode Switcher Tabs */}
         <div className="flex rounded-xl bg-muted/60 p-1 mb-5">
           <button
@@ -346,6 +374,8 @@ export function AuthModal() {
               </div>
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
     </div>
