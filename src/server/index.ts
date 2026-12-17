@@ -1348,6 +1348,14 @@ app.post("/api/properties", async (c) => {
     [d.name, d.type ?? "single_family", d.address ?? null, d.city ?? null, d.state ?? null, d.zip ?? null, d.year_built ?? null, d.notes ?? null, d.color ?? "sky"],
   );
   const row = await get("SELECT * FROM properties WHERE id = ?", [result.lastInsertRowid]);
+  // Ensure every newly created property has at least one default vacant unit so it is immediately discoverable on /explore
+  if (result.lastInsertRowid) {
+    await run(
+      `INSERT INTO units (property_id, name, bedrooms, bathrooms, sqft, market_rent, status)
+       VALUES (?, 'Main Unit', 2, 1.0, 950, 25000, 'vacant')`,
+      [result.lastInsertRowid],
+    );
+  }
   return c.json({ property: row }, 201);
 });
 

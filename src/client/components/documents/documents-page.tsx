@@ -70,6 +70,9 @@ export function DocumentsPage({ navigate }: { navigate: (to: string) => void }) 
   const [tds, setTds] = useState("8000");
   const [netPay, setNetPay] = useState("85000");
   const [metadataText, setMetadataText] = useState("");
+  const [uploadedFileData, setUploadedFileData] = useState<string | undefined>(undefined);
+  const [uploadedFileSize, setUploadedFileSize] = useState<number>(154200);
+  const [uploadedMimeType, setUploadedMimeType] = useState<string>("application/pdf");
 
   // Ledger Explorer Modal & Blockchain Cluster Failover Simulation
   const [ledgerOpen, setLedgerOpen] = useState(false);
@@ -218,8 +221,9 @@ export function DocumentsPage({ navigate }: { navigate: (to: string) => void }) 
       const res = await app.verifyDocument({
         document_type: selectedType,
         file_name: fileName.trim(),
-        file_size: 154200,
-        mime_type: "application/pdf",
+        file_size: uploadedFileSize,
+        mime_type: uploadedMimeType,
+        file_data: uploadedFileData,
         extracted_fields: extractedFields,
         metadata_text: metadataText.trim() || undefined,
       });
@@ -528,6 +532,33 @@ export function DocumentsPage({ navigate }: { navigate: (to: string) => void }) 
               Test and authenticate submitted verification documents locally using deterministic algorithms (Verhoeff checksum, financial equations, PDF byte stream, and metadata forensics).
             </DialogDescription>
           </DialogHeader>
+
+          {/* Upload Real Document File */}
+          <div className="rounded-lg border border-dashed border-border bg-muted/30 p-3">
+            <Label htmlFor="landlord-doc-upload" className="text-xs font-semibold text-foreground flex items-center gap-1.5 cursor-pointer">
+              <UploadCloud className="h-4 w-4 text-primary" />
+              Upload Document File (PDF, Image, or Text)
+            </Label>
+            <Input
+              id="landlord-doc-upload"
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx"
+              className="mt-1.5 h-8 text-xs cursor-pointer"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setFileName(file.name);
+                setUploadedFileSize(file.size || 1024);
+                setUploadedMimeType(file.type || "application/octet-stream");
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const result = typeof reader.result === "string" ? reader.result : "";
+                  setUploadedFileData(result.slice(0, 50000));
+                };
+                reader.readAsDataURL(file);
+              }}
+            />
+          </div>
 
           {/* Quick Demo Preset Selector */}
           <div className="rounded-lg border border-border bg-card p-3">
