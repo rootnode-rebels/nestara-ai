@@ -329,6 +329,7 @@ async function ensureSeeded(): Promise<void> {
     }
 
     await run("ALTER TABLE vendors ADD COLUMN color TEXT DEFAULT 'sky'").catch(() => {});
+    await run("ALTER TABLE users ADD COLUMN pending_landlord INTEGER NOT NULL DEFAULT 0").catch(() => {});
     const vendors = await get<{ n: number }>("SELECT COUNT(*) AS n FROM vendors");
     if ((vendors?.n ?? 0) === 0) {
       for (const v of DEMO_VENDORS) {
@@ -866,7 +867,6 @@ interface FailedLoginTracker {
   lockedUntil?: number;
 }
 const failedLoginTracker = new Map<string, FailedLoginTracker>();
-const pendingLandlordEmails = new Set<string>();
 
 app.post("/api/auth/register", async (c) => {
   const parsed = await parseJson(c, RegisterInput);
@@ -936,18 +936,14 @@ app.post("/api/auth/register", async (c) => {
   const finalRole = matchingTenant ? "tenant" : assignedRole;
 
   const { hash, salt } = await hashPassword(password);
+  const landlordRequestPending = role === "landlord" && finalRole !== "landlord";
   await run(
-    "INSERT INTO users (email, password_hash, salt, full_name, role, tenant_id, token_version) VALUES (?, ?, ?, ?, ?, ?, 1)",
-    [normalizedEmail, hash, salt, full_name.trim(), finalRole, finalTenantId]
+    "INSERT INTO users (email, password_hash, salt, full_name, role, tenant_id, token_version, pending_landlord) VALUES (?, ?, ?, ?, ?, ?, 1, ?)",
+    [normalizedEmail, hash, salt, full_name.trim(), finalRole, finalTenantId, landlordRequestPending ? 1 : 0]
   );
 
   const user = await get<UserRecord>("SELECT * FROM users WHERE lower(email) = ?", [normalizedEmail]);
   if (!user) return c.json({ error: "Failed to create user" }, 500);
-
-  const landlordRequestPending = role === "landlord" && finalRole !== "landlord";
-  if (landlordRequestPending) {
-    pendingLandlordEmails.add(normalizedEmail);
-  }
 
   const token = await generateToken(user, c);
   const isSecure = c.req.url.startsWith("https");
@@ -2904,7 +2900,7 @@ app.put("/api/settings", async (c) => {
 
 let simulatedFailoverActive = false;
 
-app.get("/api/ledger/overview", async (c) => {
+app.get("/api/ledger/overview", requireAuth, requireRoles("landlord", "admin"), async (c) => {
   const rows = await query<{
     block_index: number;
     block_hash: string;
@@ -2998,11 +2994,12 @@ app.get("/api/admin/users", requireAuth, requireRoles("admin"), async (c) => {
     email: string;
     full_name: string;
     role: string;
+    pending_landlord: number;
     created_at: string;
-  }>("SELECT id, email, full_name, role, created_at FROM users ORDER BY id DESC LIMIT 100");
+  }>("SELECT id, email, full_name, role, COALESCE(pending_landlord, 0) AS pending_landlord, created_at FROM users ORDER BY id DESC LIMIT 100");
   const users = rows.map((u) => ({
     ...u,
-    pending_landlord: pendingLandlordEmails.has(u.email.toLowerCase()),
+    pending_landlord: Boolean(u.pending_landlord),
   }));
   return c.json({ users });
 });
@@ -3036,7 +3033,7 @@ app.put("/api/admin/users/:id/role", requireAuth, requireRoles("admin"), async (
     return c.json({ error: "Invalid role" }, 400);
   }
   const r = await run(
-    "UPDATE users SET role = ?, token_version = token_version + 1 WHERE id = ?",
+    "UPDATE users SET role = ?, pending_landlord = 0, token_version = token_version + 1 WHERE id = ?",
     [body.role, id]
   );
   if (!r.changes) return c.json({ error: "User not found" }, 404);
@@ -3044,9 +3041,6 @@ app.put("/api/admin/users/:id/role", requireAuth, requireRoles("admin"), async (
     "SELECT id, email, full_name, role, created_at FROM users WHERE id = ?",
     [id]
   );
-  if (user) {
-    pendingLandlordEmails.delete(user.email.toLowerCase());
-  }
   return c.json({ user });
 });
 
