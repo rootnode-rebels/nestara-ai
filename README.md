@@ -6,6 +6,15 @@ Nestara AI is an enterprise-grade digital property operating system that bridges
 
 ---
 
+## 🔄 End-to-End Project Workflows
+
+- **Public Visitor (`/explore`)**: Search and filter vacant listings (newly added landlord properties automatically provision a default vacant unit so they are immediately discoverable), calibrate the AI Matchmaker, compare units side-by-side, and submit rental applications.
+- **Tenant Self-Service (`/portal`)**: View active lease details, track monthly rent charges and statutory late fees, record payments, and submit maintenance work orders.
+- **Landlord Operations (`/dashboard`, `/documents`, `/ledger`)**: Manage properties, units, tenants, leases, and applications; upload real documents (PDF/image/text) for local SHA-256 & forensic verification; and inspect the Distributed Ledger Explorer (guarded by `requireAuth`).
+- **Superadmin Governance (`/settings`, `/api/admin/users`)**: Provision users, approve `pending_landlord` requests (persisted in D1), update roles with automatic `token_version` JWT revocation, and manage 3-node Raft ledger failover.
+
+---
+
 ## 🏗️ End-to-End System Architecture & Distributed Databases Flow
 
 Below is the comprehensive technical diagram illustrating how data flows from user interfaces, through the edge middleware pipeline, into analytical engines, and out to **distributed databases** (federated primary nodes, edge read replicas, and cryptographic verification ledgers).
