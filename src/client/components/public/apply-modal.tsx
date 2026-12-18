@@ -182,13 +182,15 @@ export function ApplyModal({ listing, isOpen, onClose }: ApplyModalProps) {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1">
-                    Phone Number
+                    Mobile Number *
                   </label>
                   <input
                     type="tel"
+                    required
+                    minLength={7}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="512-555-0199"
+                    placeholder="+91 98765 43210"
                     className="w-full rounded-xl border border-input bg-background/50 px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>

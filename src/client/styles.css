@@ -519,3 +519,37 @@ body,
 ::-webkit-scrollbar-thumb:hover {
   background: var(--faint);
 }
+
+
+/* ── Mobile-Native Platform Polish ── */
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  overscroll-behavior-y: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+/* Native select dropdown dark/light contrast */
+html {
+  color-scheme: light dark;
+}
+
+select option {
+  background-color: var(--card);
+  color: var(--foreground);
+}

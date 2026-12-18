@@ -31,30 +31,30 @@ export function PageShell({
 const { user } = useAuth();
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card/60 px-6 backdrop-blur-sm">
-        {!user && (
-          <div className="flex items-center gap-2.5 mr-2 shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold shadow-sm">
-              <span className="text-sm">✦</span>
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card/60 px-4 py-2 backdrop-blur-sm sm:px-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          {!user && (
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold shadow-sm">
+                <span className="text-sm">✦</span>
+              </div>
+              <div className="hidden sm:flex flex-col">
+                <span className="font-bold text-sm tracking-tight text-foreground leading-none">Nestara AI</span>
+                <span className="text-[10px] text-muted-foreground leading-tight">Verified Smart Rentals</span>
+              </div>
+              <div className="h-4 w-px bg-border/80 mx-1 hidden sm:block" />
             </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-sm tracking-tight text-foreground leading-none">Nestara AI</span>
-              <span className="text-[10px] text-muted-foreground leading-tight hidden sm:inline">Verified Bengaluru Rentals</span>
-            </div>
-            <div className="h-4 w-px bg-border/80 mx-1 hidden sm:block" />
-          </div>
-        )}
-        <h1 className="shrink-0 truncate text-[1.375rem] font-semibold leading-tight tracking-[-0.01em]">
-          {title}
-        </h1>
-        {meta ? (
-          <div className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{meta}</div>
-        ) : (
-          <div className="flex-1" />
-        )}
-        <div className="flex shrink-0 items-center gap-2.5">
+          )}
+          <h1 className="min-w-0 truncate text-base font-semibold leading-tight tracking-[-0.01em] sm:text-[1.375rem]">
+            {title}
+          </h1>
+          {meta ? (
+            <div className="hidden md:block min-w-0 flex-1 truncate text-sm text-muted-foreground">{meta}</div>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {actions}
-          <div className="h-4 w-px bg-border my-auto mx-0.5" />
+          {actions && <div className="hidden sm:block h-4 w-px bg-border my-auto mx-0.5" />}
           <UserNav />
         </div>
       </header>

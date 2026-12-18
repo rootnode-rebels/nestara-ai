@@ -260,7 +260,7 @@ export function LedgerExplorerPage() {
       title="Distributed Ledger & Consensus"
       meta="Merkle proofs & Raft-BFT"
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="font-mono-ledger text-xs gap-1.5 py-1 px-2.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             {syncedCount}/{nodes.length} Nodes Synced
@@ -502,7 +502,7 @@ export function LedgerExplorerPage() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setVerifyInput("tx-98421")}
+              onClick={() => setVerifyInput(blocks[0]?.transactions[0]?.id ?? "tx-98421")}
             >
               Try Sample
             </Button>

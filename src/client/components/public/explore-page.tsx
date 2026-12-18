@@ -32,25 +32,6 @@ interface ExplorePageProps {
   currentPath?: string;
 }
 
-// Curated architectural photos mapped per property
-const PROPERTY_PHOTOS: Record<string, string> = {
-  "Oakwood Residences": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
-  "Honeybee Haven": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80",
-  "308 Mission Heights": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
-  "Skyline Tower Residences": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80",
-  "The Glasshouse at Lavelle": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80",
-  "Palm Meadows Grove": "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80",
-  "Bagmane Tech Crest": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80",
-  "Hebbal Lake Vista": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80",
-};
-
-const FALLBACK_PHOTOS = [
-  "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80",
-];
-
 export interface PropertyMetric {
   tags: string[];
   commute: Record<string, number>;
@@ -68,7 +49,7 @@ export const PROPERTY_METRIC_MAP: Record<string, PropertyMetric> = {
       "Manyata Tech Park / Hebbal (Max 20 mins)": 35,
       "Electronic City Expressway Hub (Max 25 mins)": 18,
     },
-    sound: "32 dB · Ultra Serene Enclave",
+    sound: "Very Quiet · Serene Enclave",
     amenities: ["Private Garden", "Pet Lawn", "100% DG Backup", "Dedicated Study"],
   },
   "Honeybee Haven": {
@@ -80,7 +61,7 @@ export const PROPERTY_METRIC_MAP: Record<string, PropertyMetric> = {
       "Manyata Tech Park / Hebbal (Max 20 mins)": 26,
       "Electronic City Expressway Hub (Max 25 mins)": 30,
     },
-    sound: "39 dB · Tree-lined Avenue",
+    sound: "Quiet · Tree-lined Avenue",
     amenities: ["CMH Metro 350m", "Pet Friendly", "100% DG Backup", "Verdant Balcony"],
   },
   "308 Mission Heights": {
@@ -92,7 +73,7 @@ export const PROPERTY_METRIC_MAP: Record<string, PropertyMetric> = {
       "Manyata Tech Park / Hebbal (Max 20 mins)": 32,
       "Electronic City Expressway Hub (Max 25 mins)": 35,
     },
-    sound: "38 dB · Acoustic Double Glazing",
+    sound: "Quiet · Soundproof Windows",
     amenities: ["EPIP Zone 5m", "EV Level-2 Charger", "100% DG Backup", "Fiber Mesh"],
   },
   "Skyline Tower Residences": {
@@ -104,7 +85,7 @@ export const PROPERTY_METRIC_MAP: Record<string, PropertyMetric> = {
       "Manyata Tech Park / Hebbal (Max 20 mins)": 32,
       "Electronic City Expressway Hub (Max 25 mins)": 14,
     },
-    sound: "36 dB · Sky Acoustic Glazing",
+    sound: "Quiet · High-Floor Calm",
     amenities: ["RMZ Ecospace 7m", "Fast EV Ports", "Sky Lounge Deck", "Co-working Pods"],
   },
   "The Glasshouse at Lavelle": {
@@ -116,7 +97,7 @@ export const PROPERTY_METRIC_MAP: Record<string, PropertyMetric> = {
       "Manyata Tech Park / Hebbal (Max 20 mins)": 18,
       "Electronic City Expressway Hub (Max 25 mins)": 25,
     },
-    sound: "30 dB · Luxury Soundproofing",
+    sound: "Very Quiet · Soundproofed",
     amenities: ["Cubbon Park Views", "Private Elevator", "EV Charger", "360° Wrap Balcony"],
   },
   "Palm Meadows Grove": {
@@ -128,7 +109,7 @@ export const PROPERTY_METRIC_MAP: Record<string, PropertyMetric> = {
       "Manyata Tech Park / Hebbal (Max 20 mins)": 28,
       "Electronic City Expressway Hub (Max 25 mins)": 18,
     },
-    sound: "28 dB · Private Gated Woods",
+    sound: "Very Quiet · Gated Woods",
     amenities: ["Ecospace 5m", "Private Lawn", "Pet Friendly", "Solar + Power Backup"],
   },
   "Bagmane Tech Crest": {
@@ -140,7 +121,7 @@ export const PROPERTY_METRIC_MAP: Record<string, PropertyMetric> = {
       "Manyata Tech Park / Hebbal (Max 20 mins)": 22,
       "Electronic City Expressway Hub (Max 25 mins)": 28,
     },
-    sound: "34 dB · Low Density Street",
+    sound: "Quiet · Low-Traffic Street",
     amenities: ["Bagmane Tech 4m", "Metro 600m", "Dedicated WFH Pod", "EV Charging Point"],
   },
   "Hebbal Lake Vista": {
@@ -152,7 +133,7 @@ export const PROPERTY_METRIC_MAP: Record<string, PropertyMetric> = {
       "Manyata Tech Park / Hebbal (Max 20 mins)": 7,
       "Electronic City Expressway Hub (Max 25 mins)": 40,
     },
-    sound: "31 dB · Lakefront Breeze",
+    sound: "Very Quiet · Lakefront",
     amenities: ["Manyata Tech 7m", "Lakefront Balcony", "100% Generator Backup", "Aerobic Gym"],
   },
 };
@@ -166,7 +147,7 @@ const DEFAULT_METRIC: PropertyMetric = {
     "Manyata Tech Park / Hebbal (Max 20 mins)": 25,
     "Electronic City Expressway Hub (Max 25 mins)": 25,
   },
-  sound: "35 dB · Residential Street",
+  sound: "Quiet · Residential Street",
   amenities: ["100% Power Backup", "Dedicated Parking", "Gated Security"],
 };
 
@@ -229,18 +210,6 @@ const LIFESTYLE_TAGS = [
   { id: "backup", label: "100% Power Backup", icon: ShieldCheck },
 ];
 
-const NEIGHBORHOOD_TABS = [
-  { label: "All Bengaluru", value: "" },
-  { label: "Koramangala", value: "Koramangala" },
-  { label: "Indiranagar", value: "Indiranagar" },
-  { label: "HSR Layout", value: "HSR Layout" },
-  { label: "Bellandur / ORR", value: "Bellandur" },
-  { label: "Lavelle Road", value: "Lavelle Road" },
-  { label: "Whitefield", value: "Whitefield" },
-  { label: "CV Raman Nagar", value: "CV Raman" },
-  { label: "Hebbal", value: "Hebbal" },
-];
-
 export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps) {
   const [listings, setListings] = useState<PublicListing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -284,6 +253,17 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
       prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
     );
   };
+
+  const locationTabs = useMemo(() => {
+    const cities = Array.from(
+      new Set(
+        listings
+          .map((l) => l.city?.trim())
+          .filter((c): c is string => Boolean(c))
+      )
+    ).sort();
+    return [{ label: "All Locations", value: "" }, ...cities.map((c) => ({ label: c, value: c }))];
+  }, [listings]);
 
   const fetchListings = useCallback(async () => {
     setLoading(true);
@@ -400,7 +380,7 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
           className="flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 px-3.5 py-2 text-xs font-semibold shadow-sm transition-all"
         >
           <Sparkles className="h-3.5 w-3.5" />
-          AI Matchmaker
+          Matchmaker
         </button>
       }
     >
@@ -418,7 +398,7 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
               Rentals calibrated to your lifestyle and commute
             </h1>
             <p className="text-xs text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-              Curated residences across Koramangala, Indiranagar, HSR Layout, and Lavelle Road with verified leases and direct owner pricing.
+              Verified residences across prime neighborhoods with digital leases, ledger-backed documents, and direct owner pricing.
             </p>
           </div>
 
@@ -437,127 +417,31 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
           </div>
         </div>
 
-        {/* Calibration Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-5">
-          {/* Left Column: Lifestyle Calibration Tags (5 Cols) */}
-          <div className="lg:col-span-5 flex flex-col gap-2.5">
-            <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
-              <span>Lifestyle Preferences</span>
-              <span className="text-foreground text-[11px] font-normal">
-                {activeLifestyleTags.length} active
-              </span>
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {LIFESTYLE_TAGS.map((tag) => {
-                const TagIcon = tag.icon;
-                const active = activeLifestyleTags.includes(tag.id);
-                return (
-                  <button
-                    key={tag.id}
-                    onClick={() => toggleLifestyleTag(tag.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors border ${
-                      active
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-muted/40 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
-                    }`}
-                  >
-                    <TagIcon className="h-3.5 w-3.5" />
-                    <span>{tag.label}</span>
-                    {active && <Check className="h-3 w-3 ml-0.5" />}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Highlighted AI Matchmaker CTA */}
+        <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="px-2.5 py-1 rounded-md bg-muted/50 border border-border">Rent Budget</span>
+            <span className="px-2.5 py-1 rounded-md bg-muted/50 border border-border">Flat Size &amp; Sq.Ft.</span>
+            <span className="px-2.5 py-1 rounded-md bg-muted/50 border border-border">Locality &amp; Address</span>
+            <span className="px-2.5 py-1 rounded-md bg-muted/50 border border-border">Hospitals &amp; Metro Nearby</span>
           </div>
-
-          {/* Right Column: INR Budget Slider & Commute Corridor (7 Cols) */}
-          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Budget Box */}
-            <div className="flex flex-col justify-between p-3.5 rounded-xl bg-muted/30 border border-border">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-semibold text-muted-foreground">
-                  Monthly Budget
-                </span>
-                <span className="text-xs font-bold text-foreground">
-                  Up to ₹{Number(maxRent).toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="py-2">
-                <input
-                  type="range"
-                  min="30000"
-                  max="250000"
-                  step="5000"
-                  value={maxRent}
-                  onChange={(e) => setMaxRent(e.target.value)}
-                  className="w-full h-1.5 bg-muted-foreground/20 rounded-lg appearance-none cursor-pointer custom-slider"
-                />
-                <div className="flex justify-between items-center text-[10px] text-muted-foreground pt-1.5">
-                  <span>₹30k</span>
-                  <span>₹75k</span>
-                  <span>₹1.5L</span>
-                  <span className="font-medium text-foreground">₹2.5L+</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1.5 border-t border-border/40">
-                <span>0% Brokerage</span>
-                <span className="font-medium text-foreground">2-Month Security Deposit</span>
-              </div>
-            </div>
-
-            {/* Commute Corridor Target */}
-            <div className="flex flex-col justify-between p-3.5 rounded-xl bg-muted/30 border border-border">
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
-                  <span>Commute Target</span>
-                  <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                    <Navigation className="h-3 w-3 text-emerald-600" /> Real-time
-                  </span>
-                </label>
-                <div className="relative mt-2">
-                  <select
-                    value={commuteHub}
-                    onChange={(e) => setCommuteHub(e.target.value)}
-                    className="w-full py-1.5 pl-7 pr-3 rounded-lg bg-card border border-input text-xs text-foreground focus:outline-none focus:border-primary"
-                  >
-                    <option value="Embassy TechVillage / RMZ Ecospace (Max 25 mins)">
-                      Embassy TechVillage / RMZ Ecospace (&lt;25m)
-                    </option>
-                    <option value="Indiranagar 100ft Rd / CMH Metro (Max 10 mins)">
-                      Indiranagar 100ft Rd / Metro (&lt;10m)
-                    </option>
-                    <option value="Bagmane Tech Park / CV Raman Nagar (Max 15 mins)">
-                      Bagmane Tech Park (&lt;15m)
-                    </option>
-                    <option value="Manyata Tech Park / Hebbal (Max 20 mins)">
-                      Manyata Tech Park (&lt;20m)
-                    </option>
-                    <option value="Electronic City Expressway Hub (Max 25 mins)">
-                      Electronic City Expressway (&lt;25m)
-                    </option>
-                  </select>
-                  <MapPin className="absolute left-2 top-2 h-3.5 w-3.5 text-muted-foreground" />
-                </div>
-              </div>
-
-              {/* Recalibrate Button */}
-              <button
-                onClick={() => setIsAiMatcherOpen(true)}
-                className="mt-2.5 w-full py-2 px-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all"
-              >
-                <span>Recalibrate Matchmaker</span>
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsAiMatcherOpen(true)}
+            className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors shrink-0"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>Open Matchmaker</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </section>
 
       {/* ── NEIGHBORHOOD QUICK TABS & FILTERS ─────────────────────────── */}
       <section className="space-y-3 mb-6">
-        {/* Neighborhood Tabs */}
+        {/* Dynamic Location Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          {NEIGHBORHOOD_TABS.map((tab) => {
+          {locationTabs.map((tab) => {
             const active = activeTab === tab.value;
             return (
               <button
@@ -612,7 +496,7 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
               <option value="all">All Types</option>
               <option value="multi_family">Apartment / Penthouse</option>
               <option value="single_family">Gated Villa</option>
-              <option value="condo">Condominium</option>
+              <option value="condo">Apartment / Flat</option>
               <option value="townhouse">Townhouse</option>
             </select>
 
@@ -623,7 +507,7 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
               className="rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary focus:border-primary focus:outline-none"
               title="Sort and Rank Residences"
             >
-              <option value="match">✨ AI Match Score (Highest First)</option>
+              <option value="match">✨ Match Score (Highest First)</option>
               <option value="price_asc">Rent: Low to High</option>
               <option value="price_desc">Rent: High to Low</option>
               <option value="commute">⚡ Fastest Commute First</option>
@@ -702,11 +586,10 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {processedListings.map((item, index) => {
+          {processedListings.map((item) => {
             const selected = isSelected(item.unit_id);
-            const photoUrl = PROPERTY_PHOTOS[item.property_name] || FALLBACK_PHOTOS[index % FALLBACK_PHOTOS.length];
             const matchScore = item.aiScore;
-            const maintenance = Math.round(item.market_rent * 0.05);
+            const deposit = item.market_rent * 2;
 
             return (
               <article
@@ -718,45 +601,30 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
                 }`}
               >
                 <div>
-                  {/* Photo Container */}
-                  <div className="relative h-52 w-full overflow-hidden bg-muted">
-                    <img
-                      src={photoUrl}
-                      alt={item.unit_name}
-                      className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300 ease-out"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-
-                    {/* Match Score Badge (Top-Left) */}
-                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/80 backdrop-blur text-white text-xs font-semibold shadow-sm">
-                      <span className={`w-1.5 h-1.5 rounded-full ${matchScore >= 90 ? "bg-emerald-400" : "bg-sky-400"}`} />
-                      <span>{matchScore}% Match</span>
-                    </div>
-
-                    {/* Zero Brokerage Badge (Top-Right) */}
-                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded bg-black/80 backdrop-blur text-amber-300 text-[10px] font-semibold">
-                        0% Brokerage
+                  {/* Clean Info Header (No Images) */}
+                  <div className="px-4 pt-4 pb-3 border-b border-border/60 flex items-center justify-between gap-2 bg-muted/20">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold">
+                        <span className={`w-1.5 h-1.5 rounded-full ${matchScore >= 90 ? "bg-emerald-500" : "bg-sky-500"}`} />
+                        {matchScore}% Match
+                      </span>
+                      <span className="capitalize rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        {item.property_type === "condo" ? "Apartment" : item.property_type.replace("_", " ")}
                       </span>
                     </div>
-
-                    {/* Commute Pill (Bottom-Left) */}
-                    <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 backdrop-blur text-emerald-400 text-[10px] font-semibold">
-                      <Navigation className="h-2.5 w-2.5" />
-                      <span>{item.commuteMins}m to Hub</span>
-                    </div>
-
-                    {/* Type Badge (Bottom-Right) */}
-                    <div className="absolute bottom-2.5 right-2.5">
-                      <span className="capitalize rounded bg-black/75 backdrop-blur px-2 py-0.5 text-[10px] font-medium text-white">
-                        {item.property_type.replace("_", " ")}
+                    <div className="flex items-center gap-2 text-[11px] font-medium">
+                      <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                        <Navigation className="h-3 w-3" />
+                        {item.commuteMins}m to Hub
+                      </span>
+                      <span className="text-amber-600 dark:text-amber-400 font-semibold">
+                        0% Brokerage
                       </span>
                     </div>
                   </div>
 
                   {/* Body */}
-                  <div className="p-4 space-y-2.5">
+                  <div className="p-4 space-y-3">
                     <div>
                       <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
                         {item.unit_name} — {item.property_name}
@@ -764,35 +632,42 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
                       <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                         <MapPin className="h-3 w-3 text-muted-foreground/70 shrink-0" />
                         <span>
-                          {item.address || "Bengaluru Prime Enclave"},{" "}
-                          {item.city || "Bengaluru"}
+                          {item.address || "Prime Residential Enclave"}
+                          {item.city ? `, ${item.city}` : ""}{item.zip ? ` · ${item.zip}` : ""}
                         </span>
                       </p>
                     </div>
 
                     {/* Specs Row */}
-                    <div className="flex items-center justify-around py-2 px-2.5 rounded-lg bg-muted/40 border border-border/50 text-xs text-foreground font-medium">
-                      <div className="flex items-center gap-1">
+                    <div className="grid grid-cols-3 gap-2 py-2 px-2.5 rounded-lg bg-muted/40 border border-border/50 text-xs text-foreground font-medium text-center">
+                      <div className="flex items-center justify-center gap-1">
                         <Bed className="h-3.5 w-3.5 text-muted-foreground" />
                         <span>{item.bedrooms} BHK</span>
                       </div>
-                      <span className="text-border">•</span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center justify-center gap-1 border-x border-border/60">
                         <Bath className="h-3.5 w-3.5 text-muted-foreground" />
                         <span>{item.bathrooms} Baths</span>
                       </div>
-                      <span className="text-border">•</span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center justify-center gap-1">
                         <Maximize2 className="h-3.5 w-3.5 text-muted-foreground" />
                         <span>{item.sqft ? item.sqft.toLocaleString() : "1,850"} sq.ft</span>
                       </div>
                     </div>
 
-                    {/* Sound & Acoustic Spec */}
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5">
-                      <span className="text-[10px] text-muted-foreground/90 font-medium">
-                        🔊 {item.soundProfile}
-                      </span>
+                    {/* Structured Info Grid */}
+                    <div className="grid grid-cols-2 gap-2 text-[11px] bg-muted/20 rounded-lg p-2.5 border border-border/40">
+                      <div>
+                        <span className="text-muted-foreground block">Security Deposit</span>
+                        <span className="font-semibold text-foreground">₹{deposit.toLocaleString("en-IN")} (2 mo)</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground block">Nearby Access</span>
+                        <span className="font-semibold text-foreground">Hospital · Metro · Market</span>
+                      </div>
+                      <div className="col-span-2 pt-1 border-t border-border/40 flex items-center justify-between">
+                        <span className="text-muted-foreground">Noise &amp; Surroundings</span>
+                        <span className="font-medium text-foreground">{item.soundProfile}</span>
+                      </div>
                     </div>
 
                     {/* Amenity & Matched Lifestyle Badges */}
@@ -829,7 +704,7 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
                         <span className="text-xs text-muted-foreground">/ month</span>
                       </div>
                       <div className="text-[10px] text-muted-foreground">
-                        + ₹{maintenance.toLocaleString("en-IN")} maint • 2 Mo. Deposit
+                        Rent Budget · 2 Mo. Security Deposit · Direct Owner
                       </div>
                     </div>
                     <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/40">

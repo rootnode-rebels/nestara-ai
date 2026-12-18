@@ -72,6 +72,7 @@ app.use("/api/*", async (c, next) => {
     path.startsWith("/api/ai/") ||
     path.startsWith("/api/tenant/") ||
     path === "/api/documents/verify" ||
+    path === "/api/ledger/overview" ||
     /^\/api\/leases\/\d+\/sign$/.test(path)
   ) {
     return next();
@@ -174,6 +175,11 @@ const DEMO_PROPERTIES: Array<[string, string, string, string, string, string, st
   ["Palm Meadows Grove", "single_family", "45 ORR Bellandur, Marathahalli Corridor", "Bengaluru", "KA", "560103", "teal"],
   ["Bagmane Tech Crest", "condo", "72 CV Raman Nagar, Kaggadasapura", "Bengaluru", "KA", "560093", "indigo"],
   ["Hebbal Lake Vista", "multi_family", "102 Bellary Rd, Hebbal Manyata Hub", "Bengaluru", "KA", "560024", "blue"],
+  ["Siddaganga Enclave", "multi_family", "18 BH Road, Near SIT Campus", "Tumkur", "KA", "572103", "emerald"],
+  ["Sahyadri Courtyard", "single_family", "42 Kuvempu Nagar, Vinoba Nagar", "Shivamogga", "KA", "577204", "amber"],
+  ["Chamundi Crest", "condo", "25 Gokulam 3rd Stage, VV Mohalla", "Mysuru", "KA", "570002", "violet"],
+  ["Netravati Horizon", "multi_family", "11 Bejai Kapikad Rd, Kadri", "Mangaluru", "KA", "575004", "sky"],
+  ["Unkal Lake Residences", "condo", "64 Vidyanagar Main Rd, Gokul", "Hubballi", "KA", "580031", "teal"],
 ];
 
 /** property index (into DEMO_PROPERTIES), name, beds, baths, sqft, rent, status */
@@ -214,6 +220,26 @@ const DEMO_UNITS: Array<[number, string, number, number, number, number, string]
   // 7: Hebbal Lake Vista (Hebbal / Manyata Tech Park Corridor)
   [7, "Tower A - 1402", 3, 2.5, 1750, 62000, "vacant"],
   [7, "Lakeview Studio 3A", 1, 1, 700, 29000, "vacant"],
+
+  // 8: Siddaganga Enclave (Tumkur)
+  [8, "Flat 201", 2, 2, 1050, 14500, "vacant"],
+  [8, "Flat 304", 3, 2, 1350, 19000, "vacant"],
+
+  // 9: Sahyadri Courtyard (Shivamogga)
+  [9, "Garden Home A", 2, 2, 1200, 15000, "vacant"],
+  [9, "Terrace Floor B", 3, 2, 1500, 21000, "vacant"],
+
+  // 10: Chamundi Crest (Mysuru)
+  [10, "Gokulam Suite 102", 2, 2, 1150, 22000, "vacant"],
+  [10, "Heritage 3BHK", 3, 3, 1650, 32000, "vacant"],
+
+  // 11: Netravati Horizon (Mangaluru)
+  [11, "Kadri Heights 501", 2, 2, 1120, 21000, "vacant"],
+  [11, "Sea Breeze 802", 3, 2.5, 1580, 30000, "vacant"],
+
+  // 12: Unkal Lake Residences (Hubballi)
+  [12, "Lakefront 2BHK", 2, 2, 1080, 16500, "vacant"],
+  [12, "Vidyanagar Villa", 3, 2.5, 1480, 24000, "vacant"],
 ];
 
 
@@ -2164,7 +2190,7 @@ const PublicApplyInput = z.object({
   first_name: z.string().min(1, "First name is required").max(100),
   last_name: z.string().min(1, "Last name is required").max(100),
   email: z.string().email().max(100),
-  phone: z.string().max(30).optional().nullable(),
+  phone: z.string().trim().min(7, "Mobile number is required").max(30),
   monthly_income: z.number().positive().optional().nullable(),
   employer: z.string().max(100).optional().nullable(),
   desired_move_in: z.string().max(30).optional().nullable(),

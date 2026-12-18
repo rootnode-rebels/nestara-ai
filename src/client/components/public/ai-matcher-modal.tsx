@@ -13,7 +13,21 @@ import {
   Percent,
   Cpu,
   ShieldCheck,
+  MapPin,
+  Bath,
+  Hospital,
 } from "lucide-react";
+
+const NEARBY_OPTIONS = [
+  "Hospitals (< 2 km)",
+  "Metro Station",
+  "Schools & Colleges",
+  "Grocery & Malls",
+  "Parks & Green Zones",
+  "IT / Tech Parks",
+  "24x7 Security",
+  "Covered Parking",
+];
 
 interface AiMatcherModalProps {
   isOpen: boolean;
@@ -36,14 +50,23 @@ interface ScoredRecommendation {
 export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps) {
   const [budget, setBudget] = useState("75000");
   const [bedrooms, setBedrooms] = useState("2");
+  const [bathrooms, setBathrooms] = useState("1");
+  const [minSqft, setMinSqft] = useState("");
   const [preferredAddress, setPreferredAddress] = useState("");
   const [propertyType, setPropertyType] = useState("all");
+  const [nearbyAmenities, setNearbyAmenities] = useState<string[]>(["Hospitals (< 2 km)", "Metro Station"]);
   const [priority, setPriority] = useState<"budget" | "space" | "balanced">("balanced");
   const [recommendations, setRecommendations] = useState<ScoredRecommendation[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
 
   if (!isOpen) return null;
+
+  const toggleNearby = (item: string) => {
+    setNearbyAmenities((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
+    );
+  };
 
   const handleMatch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,8 +76,12 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
       const res = await api<{ recommendations: ScoredRecommendation[] }>("POST", "/api/ai/recommend", {
         target_budget: budget ? parseFloat(budget) : undefined,
         min_bedrooms: parseInt(bedrooms, 10),
+        min_bathrooms: bathrooms ? parseInt(bathrooms, 10) : undefined,
+        min_sqft: minSqft ? parseInt(minSqft, 10) : undefined,
         preferred_address: preferredAddress.trim() || undefined,
+        preferred_city: preferredAddress.trim() || undefined,
         property_type: propertyType !== "all" ? propertyType : undefined,
+        preferred_type: propertyType !== "all" ? propertyType : undefined,
         priority,
       });
       setRecommendations(res.recommendations || []);
@@ -77,7 +104,7 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold tracking-tight text-foreground">
-                  AI Property Recommender v2.4
+                  Property Matchmaker
                 </h2>
                 <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20">
                   Neural Commute
@@ -100,7 +127,7 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Query Formulation Form */}
           <form onSubmit={handleMatch} className="space-y-4 rounded-2xl bg-card/50 p-4 border border-border/60">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5">
                   Rent Budget (₹)
@@ -119,7 +146,7 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
 
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5">
-                  Min Bedrooms
+                  Flat Size / Min Bedrooms
                 </label>
                 <div className="relative">
                   <Bed className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
@@ -138,33 +165,106 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
 
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5">
-                  Preferred Address / Area
+                  Min Area (Sq.Ft.)
                 </label>
-                <input
-                  type="text"
-                  value={preferredAddress}
-                  onChange={(e) => setPreferredAddress(e.target.value)}
-                  placeholder="e.g. Koramangala, Whitefield, Bengaluru"
-                  className="w-full rounded-xl border border-input bg-background/80 px-3 py-2 text-xs text-foreground focus:border-emerald-500 focus:outline-none"
-                />
+                <div className="relative">
+                  <Maximize2 className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                  <select
+                    value={minSqft}
+                    onChange={(e) => setMinSqft(e.target.value)}
+                    className="w-full rounded-xl border border-input bg-background/80 pl-9 pr-3 py-2 text-xs text-foreground focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="">Any Size</option>
+                    <option value="600">600+ sq.ft</option>
+                    <option value="900">900+ sq.ft</option>
+                    <option value="1200">1,200+ sq.ft</option>
+                    <option value="1600">1,600+ sq.ft</option>
+                    <option value="2200">2,200+ sq.ft</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                  Preferred Address / Locality
+                </label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={preferredAddress}
+                    onChange={(e) => setPreferredAddress(e.target.value)}
+                    placeholder="e.g. City Center, Tech Corridor, or Neighborhood"
+                    className="w-full rounded-xl border border-input bg-background/80 pl-9 pr-3 py-2 text-xs text-foreground focus:border-emerald-500 focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5">
                   Property Type
                 </label>
-                <select
-                  value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value)}
-                  className="w-full rounded-xl border border-input bg-background/80 px-3 py-2 text-xs text-foreground focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="all">All Property Types</option>
-                  <option value="single_family">Single Family / Villa</option>
-                  <option value="multi_family">Multi Family / Apartment</option>
-                  <option value="condo">Condo</option>
-                  <option value="townhouse">Townhouse</option>
-                  <option value="commercial">Commercial</option>
-                </select>
+                <div className="relative">
+                  <Building className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                  <select
+                    value={propertyType}
+                    onChange={(e) => setPropertyType(e.target.value)}
+                    className="w-full rounded-xl border border-input bg-background/80 pl-9 pr-3 py-2 text-xs text-foreground focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="all">All Property Types</option>
+                    <option value="single_family">Single Family / Villa</option>
+                    <option value="multi_family">Multi Family / Apartment</option>
+                    <option value="condo">Apartment / Flat</option>
+                    <option value="townhouse">Townhouse</option>
+                    <option value="commercial">Commercial</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                  Min Bathrooms
+                </label>
+                <div className="relative">
+                  <Bath className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                  <select
+                    value={bathrooms}
+                    onChange={(e) => setBathrooms(e.target.value)}
+                    className="w-full rounded-xl border border-input bg-background/80 pl-9 pr-3 py-2 text-xs text-foreground focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="1">1+ Bath</option>
+                    <option value="2">2+ Baths</option>
+                    <option value="3">3+ Baths</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-foreground mb-1.5 flex items-center gap-1.5">
+                <Hospital className="h-3.5 w-3.5 text-emerald-400" />
+                Nearby Availability & Facilities ({nearbyAmenities.length} selected)
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {NEARBY_OPTIONS.map((item) => {
+                  const active = nearbyAmenities.includes(item);
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => toggleNearby(item)}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        active
+                          ? "border-emerald-500 bg-emerald-500/15 text-emerald-400"
+                          : "border-border text-muted-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -203,7 +303,7 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
                 "Calculating Cosine Similarity & Commute Alignments…"
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4" /> Run AI Matchmaker
+                  <Sparkles className="h-4 w-4" /> Run Matchmaker
                 </>
               )}
             </button>

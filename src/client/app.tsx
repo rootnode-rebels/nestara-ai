@@ -63,8 +63,8 @@ function activeFor(route: Route): string {
 }
 
 export function App() {
-  const state = useAppState();
   const auth = useAuthProvider();
+  const state = useAppState(auth.user?.role ?? null, auth.user?.id ?? null);
   const { path, route, navigate } = useRouter();
 
   // Track previous user to detect smooth login / logout transitions
@@ -138,6 +138,7 @@ export function App() {
     "tenant",
     "leases",
     "applications",
+    "documents",
     "rent",
     "settings",
   ].includes(route.name);
@@ -148,7 +149,7 @@ export function App() {
   return (
     <AuthContext.Provider value={auth}>
       <AppContext.Provider value={state}>
-        <div className={`flex h-screen min-h-0 flex-col overflow-hidden bg-background text-foreground ${showSidebar ? "md:flex-row" : ""}`}>
+        <div className={`flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background text-foreground ${showSidebar ? "md:flex-row" : ""}`}>
           {showSidebar && (
             <div className="flex shrink-0 flex-col justify-between border-r border-border bg-card w-full md:w-64 animate-in fade-in duration-200">
               <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">

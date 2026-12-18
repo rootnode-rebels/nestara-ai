@@ -47,7 +47,7 @@ function parseSettings(raw: Record<string, string>): AppSettings {
   };
 }
 
-export function useAppState() {
+export function useAppState(userRole?: string | null, userId?: number | null) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -57,15 +57,22 @@ export function useAppState() {
   // Lookup loaders ─────────────────────────────────────────────────
 
   const refreshLookups = useCallback(async () => {
+    // Only landlord/admin roles fetch back-office lookups; clear on logout or tenant role (no leak)
+    if (userRole !== "landlord" && userRole !== "admin") {
+      setProperties([]);
+      setVendors([]);
+      setSettings(DEFAULT_SETTINGS);
+      return;
+    }
     const [props, vens, st] = await Promise.all([
-      api<{ properties: Property[] }>("GET", "/api/properties"),
+      api<{ properties: Property[] }>("GET", "/api/properties").catch(() => ({ properties: [] })),
       api<{ vendors: Vendor[] }>("GET", "/api/vendors").catch(() => ({ vendors: [] })),
       api<{ settings: Record<string, string> }>("GET", "/api/settings").catch(() => ({ settings: {} })),
     ]);
     setProperties(props.properties);
     setVendors(vens.vendors);
     setSettings(parseSettings(st.settings));
-  }, []);
+  }, [userRole]);
 
   const updateSettings = useCallback(async (patch: Partial<AppSettings>) => {
     const body: Record<string, string> = {};
@@ -76,19 +83,35 @@ export function useAppState() {
     setSettings(parseSettings(res.settings));
   }, []);
 
-  // Initial load.
+  // Sync on auth change, window focus, and cross-tab BroadcastChannel
   useEffect(() => {
+    let active = true;
     (async () => {
       try {
         setLoading(true);
         await refreshLookups();
       } catch (err) {
-        setError((err as Error).message);
+        if (active) setError((err as Error).message);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     })();
-  }, [refreshLookups]);
+
+    const onFocus = () => { refreshLookups().catch(() => {}); };
+    window.addEventListener("focus", onFocus);
+
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      bc = new BroadcastChannel("nestara_sync");
+      bc.onmessage = () => { refreshLookups().catch(() => {}); };
+    }
+
+    return () => {
+      active = false;
+      window.removeEventListener("focus", onFocus);
+      bc?.close();
+    };
+  }, [refreshLookups, userId]);
 
   // Property mutations ─────────────────────────────────────────────
 
