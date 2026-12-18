@@ -1929,7 +1929,7 @@ const PaymentInput = z.object({
 app.get("/api/rent-charges/:id/payments", async (c) => {
   const id = intParam(c.req.param("id"));
   if (!id) return c.json({ error: "Invalid ID" }, 400);
-  const rows = await query("SELECT * FROM payments WHERE charge_id = ? ORDER BY paid_at DESC", [id]);
+  const rows = await query("SELECT *, payment_date as paid_at FROM payments WHERE charge_id = ? ORDER BY payment_date DESC", [id]);
   return c.json({ payments: rows });
 });
 
@@ -1943,7 +1943,7 @@ app.post("/api/payments", async (c) => {
   if (!charge) return c.json({ error: "Charge not found" }, 404);
 
   await run(
-    `INSERT INTO payments (charge_id, paid_at, amount, method, reference, notes)
+    `INSERT INTO payments (charge_id, payment_date, amount, method, reference, notes)
      VALUES (?, COALESCE(?, datetime('now')), ?, ?, ?, ?)`,
     [d.charge_id, d.paid_at ?? null, d.amount, d.method ?? "cash", d.reference ?? null, d.notes ?? null],
   );
@@ -2416,7 +2416,7 @@ app.post("/api/tenant/payments", async (c) => {
   const paymentAmount = Math.min(amount, remaining);
 
   await run(
-    `INSERT INTO payments (charge_id, paid_at, amount, method, reference, notes)
+    `INSERT INTO payments (charge_id, payment_date, amount, method, reference, notes)
      VALUES (?, datetime('now'), ?, ?, ?, ?)`,
     [charge.id, paymentAmount, method, reference ?? "Resident Portal Self-Service Payment", notes ?? null]
   );
