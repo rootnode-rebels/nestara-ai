@@ -1473,9 +1473,9 @@ app.post("/api/units", async (c) => {
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
   const d = parsed.data;
   const result = await run(
-    `INSERT INTO units (property_id, name, bedrooms, bathrooms, sqft, market_rent, status, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.property_id, d.name, d.bedrooms ?? 1, d.bathrooms ?? 1, d.sqft ?? null, d.market_rent ?? 0, d.status ?? "vacant", d.notes ?? null],
+    `INSERT INTO units (property_id, name, bedrooms, bathrooms, sqft, market_rent, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [d.property_id, d.name, d.bedrooms ?? 1, d.bathrooms ?? 1, d.sqft ?? null, d.market_rent ?? 0, d.status ?? "vacant"],
   );
   const row = await get(`${UNIT_SELECT} WHERE u.id = ?`, [result.lastInsertRowid]);
   return c.json({ unit: row }, 201);
@@ -1486,7 +1486,8 @@ app.put("/api/units/:id", async (c) => {
   if (!id) return c.json({ error: "Invalid ID" }, 400);
   const parsed = await parseJson(c, UnitInput.partial());
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
-  const { sets, params } = buildUpdate(parsed.data);
+  const { notes: _notes, ...unitFields } = parsed.data;
+  const { sets, params } = buildUpdate(unitFields);
   if (!sets.length) return c.json({ error: "No fields" }, 400);
   params.push(id);
   const r = await run(`UPDATE units SET ${sets.join(", ")} WHERE id = ?`, params);
@@ -1621,7 +1622,7 @@ app.delete("/api/tenants/:id", async (c) => {
 
 const LeaseInput = z.object({
   unit_id: z.number().int(),
-  primary_tenant_id: z.number().int().nullable().optional(),
+  primary_tenant_id: z.number().int().positive("Primary tenant is required"),
   start_date: z.string(),
   end_date: z.string(),
   monthly_rent: z.number().min(0).optional(),
