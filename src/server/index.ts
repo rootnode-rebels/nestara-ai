@@ -1253,6 +1253,22 @@ app.post("/api/ai/recommend", async (c) => {
     LIMIT 50
   `);
 
+  const prefAddress = typeof (parsed.data as any).preferred_address === "string"
+    ? (parsed.data as any).preferred_address.trim().toLowerCase()
+    : "";
+  const prefType = typeof (parsed.data as any).property_type === "string"
+    ? (parsed.data as any).property_type.trim()
+    : "";
+  const filteredUnits = units.filter((u) => {
+    if (prefType && prefType !== "all" && u.property_type !== prefType) return false;
+    if (prefAddress) {
+      const hay = `${u.property_name} ${u.address ?? ""} ${u.city ?? ""} ${u.state ?? ""}`.toLowerCase();
+      if (!hay.includes(prefAddress)) return false;
+    }
+    return true;
+  });
+  const candidates = filteredUnits.length > 0 ? filteredUnits : units;
+
   const recommendations = rankRecommendations(units, parsed.data);
   return c.json({ recommendations });
 });

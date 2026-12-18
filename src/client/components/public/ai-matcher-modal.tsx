@@ -36,6 +36,8 @@ interface ScoredRecommendation {
 export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps) {
   const [budget, setBudget] = useState("75000");
   const [bedrooms, setBedrooms] = useState("2");
+  const [preferredAddress, setPreferredAddress] = useState("");
+  const [propertyType, setPropertyType] = useState("all");
   const [priority, setPriority] = useState<"budget" | "space" | "balanced">("balanced");
   const [recommendations, setRecommendations] = useState<ScoredRecommendation[]>([]);
   const [loading, setLoading] = useState(false);
@@ -51,6 +53,8 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
       const res = await api<{ recommendations: ScoredRecommendation[] }>("POST", "/api/ai/recommend", {
         target_budget: budget ? parseFloat(budget) : undefined,
         min_bedrooms: parseInt(bedrooms, 10),
+        preferred_address: preferredAddress.trim() || undefined,
+        property_type: propertyType !== "all" ? propertyType : undefined,
         priority,
       });
       setRecommendations(res.recommendations || []);
@@ -99,7 +103,7 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5">
-                  Target Monthly Budget (₹)
+                  Rent Budget (₹)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-2 text-sm font-bold text-emerald-400 font-mono">₹</span>
@@ -130,6 +134,37 @@ export function AiMatcherModal({ isOpen, onClose, onApply }: AiMatcherModalProps
                     <option value="4">4+ BHK</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                  Preferred Address / Area
+                </label>
+                <input
+                  type="text"
+                  value={preferredAddress}
+                  onChange={(e) => setPreferredAddress(e.target.value)}
+                  placeholder="e.g. Koramangala, Whitefield, Bengaluru"
+                  className="w-full rounded-xl border border-input bg-background/80 px-3 py-2 text-xs text-foreground focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1.5">
+                  Property Type
+                </label>
+                <select
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value)}
+                  className="w-full rounded-xl border border-input bg-background/80 px-3 py-2 text-xs text-foreground focus:border-emerald-500 focus:outline-none"
+                >
+                  <option value="all">All Property Types</option>
+                  <option value="single_family">Single Family / Villa</option>
+                  <option value="multi_family">Multi Family / Apartment</option>
+                  <option value="condo">Condo</option>
+                  <option value="townhouse">Townhouse</option>
+                  <option value="commercial">Commercial</option>
+                </select>
               </div>
             </div>
 
