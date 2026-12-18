@@ -108,12 +108,17 @@ export function DocumentsPage({ navigate }: { navigate: (to: string) => void }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const classifyDoc = (d: DocumentRecord) => {
+    const v = (d.forensic_verdict || "").toUpperCase();
+    if (d.verification_status === "fake" || v.includes("FAKE") || v.includes("TAMPERED")) return "fake" as const;
+    if (d.verification_status === "suspicious" || v.includes("SUSPICIOUS") || v.includes("WARNING")) return "suspicious" as const;
+    return "original" as const;
+  };
+
   const counts = useMemo(() => {
     const c = { all: documents.length, original: 0, suspicious: 0, fake: 0 };
     for (const d of documents) {
-      if (d.verification_status === "original") c.original++;
-      if (d.verification_status === "suspicious") c.suspicious++;
-      if (d.verification_status === "fake") c.fake++;
+      c[classifyDoc(d)]++;
     }
     return c;
   }, [documents]);
@@ -431,9 +436,10 @@ export function DocumentsPage({ navigate }: { navigate: (to: string) => void }) 
             </TableHeader>
             <TableBody>
               {filtered.map((doc) => {
-                const isOriginal = doc.verification_status === "original";
-                const isSuspicious = doc.verification_status === "suspicious";
-                const isFake = doc.verification_status === "fake";
+                const status = classifyDoc(doc);
+                const isOriginal = status === "original";
+                const isSuspicious = status === "suspicious";
+                const isFake = status === "fake";
 
                 return (
                   <TableRow key={doc.id} className="cursor-pointer hover:bg-muted/40" onClick={() => setSelectedDoc(doc)}>

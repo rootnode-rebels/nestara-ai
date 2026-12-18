@@ -258,7 +258,6 @@ export function LedgerExplorerPage() {
   return (
     <PageShell
       title="Distributed Ledger & Consensus"
-      meta="Merkle proofs & Raft-BFT"
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="font-mono-ledger text-xs gap-1.5 py-1 px-2.5">

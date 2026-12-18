@@ -132,9 +132,9 @@ export function DashboardPage({ navigate }: { navigate: (to: string) => void }) 
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Monthly Cashflow Realization</span>
                 <span className="font-semibold text-foreground">
-                  {summary.month_collected + summary.month_outstanding > 0
-                    ? `${Math.round((summary.month_collected / (summary.month_collected + summary.month_outstanding)) * 100)}% collected`
-                    : "100% collected"}
+                  {summary.month_collected + summary.month_outstanding + summary.overdue_total > 0
+                    ? `${Math.round((summary.month_collected / (summary.month_collected + summary.month_outstanding + summary.overdue_total)) * 100)}% collected`
+                    : "No charges this month"}
                 </span>
               </div>
               <div className="h-2 w-full rounded-full bg-muted/60 overflow-hidden flex">

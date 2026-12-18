@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../hooks/use-auth";
 import type { UserRole } from "../../types";
 import { Shield, KeyRound, Mail, User, CheckCircle2, AlertCircle, X } from "lucide-react";
@@ -13,6 +13,16 @@ export function AuthModal() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [landlordRequested, setLandlordRequested] = useState(false);
+
+  useEffect(() => {
+    if (isAuthModalOpen) {
+      setEmail("");
+      setPassword("");
+      setFullName("");
+      setError(null);
+      setLandlordRequested(false);
+    }
+  }, [isAuthModalOpen]);
 
   if (!isAuthModalOpen) return null;
 

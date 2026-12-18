@@ -169,9 +169,13 @@ export function TenantPortalPage({ navigate }: { navigate: (to: string) => void 
   return (
     <PageShell
       title={`Resident Portal — ${user.full_name}`}
-      meta={lease ? `${lease.unit_name} at ${lease.property_name}` : "Prospective Resident"}
+      meta={loading ? "Loading lease details…" : lease ? `${lease.unit_name} at ${lease.property_name}` : "Prospective Resident"}
       width="max-w-6xl"
     >
+      {loading ? (
+        <div className="py-12 text-center text-sm text-muted-foreground">Loading your resident portal…</div>
+      ) : (
+      <>
       {data?.is_landlord_preview && (
         <div className="mb-5 flex items-center justify-between rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-xs text-primary shadow-sm">
           <div className="flex items-center gap-2">
@@ -524,6 +528,8 @@ export function TenantPortalPage({ navigate }: { navigate: (to: string) => void 
             </div>
           </div>
         </div>
+      )}
+      </>
       )}
     </PageShell>
   );
