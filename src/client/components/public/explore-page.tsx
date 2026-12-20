@@ -417,20 +417,16 @@ export function ExplorePage({ navigate, onApply, currentPath }: ExplorePageProps
           </div>
         </div>
 
-        {/* Highlighted AI Matchmaker CTA */}
-        <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="px-2.5 py-1 rounded-md bg-muted/50 border border-border">Rent Budget</span>
-            <span className="px-2.5 py-1 rounded-md bg-muted/50 border border-border">Flat Size &amp; Sq.Ft.</span>
-            <span className="px-2.5 py-1 rounded-md bg-muted/50 border border-border">Locality &amp; Address</span>
-            <span className="px-2.5 py-1 rounded-md bg-muted/50 border border-border">Hospitals &amp; Metro Nearby</span>
-          </div>
+        {/* Highlighted Matchmaker CTA */}
+        <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">
+            Filter by rent budget, flat size, locality, and nearby hospitals or metro in one step.
+          </p>
           <button
             type="button"
             onClick={() => setIsAiMatcherOpen(true)}
             className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors shrink-0"
           >
-            <Sparkles className="h-4 w-4" />
             <span>Open Matchmaker</span>
             <ArrowRight className="h-4 w-4" />
           </button>
