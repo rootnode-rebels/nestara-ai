@@ -1,18 +1,18 @@
-import { blockchainNetwork } from "./blockchain-network";
+import { blockchainNetwork } from "./blockchain-network.ts";
 import {
   authenticateDocumentLocally,
   sealLedgerBlock,
   verifyDistributedLedgerChain,
   type DocumentType,
   type LedgerBlock,
-} from "./document-authenticator";
+} from "./document-authenticator.ts";
 import { Hono, type Context } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { cors } from "hono/cors";
 import { z } from "zod";
-import { initDB, query, get, run } from "./db";
-import { hashPassword, verifyPassword, generateToken, verifyToken, requireAuth, requireRoles, type UserRecord } from "./auth";
-import { rankRecommendations, compareProperties, triageMaintenanceIssue, type CandidateListing } from "./ai";
+import { initDB, query, get, run } from "./db.ts";
+import { hashPassword, verifyPassword, generateToken, verifyToken, requireAuth, requireRoles, type UserRecord } from "./auth.ts";
+import { rankRecommendations, compareProperties, triageMaintenanceIssue, type CandidateListing } from "./ai.ts";
 
 type Env = { Bindings: { DB: D1Database } };
 

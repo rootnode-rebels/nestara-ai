@@ -16,7 +16,7 @@
  */
 
 import crypto from "crypto";
-import { runIsolationForestAnomalyDetection, type DocumentFeatureVector, type IsolationForestVerdict } from "./isolation-forest";
+import { runIsolationForestAnomalyDetection, type DocumentFeatureVector, type IsolationForestVerdict } from "./isolation-forest.ts";
 
 export type DocumentType =
   | "aadhaar"

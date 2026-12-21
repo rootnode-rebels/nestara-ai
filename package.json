@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run db:migrate && npx concurrently -n ui,api -c cyan,green \"npx vite\" \"npx wrangler dev --port 8787\"",
-    "db:migrate": "npx wrangler d1 execute open-property-db --local --file=src/server/schema.sql",
+    "dev": "npm run db:migrate && npx concurrently -n ui,api -c cyan,green \"npx vite\" \"node src/server/node-server.ts\"",
+    "start:api": "node src/server/node-server.ts",
+    "db:migrate": "node src/server/node-migrate.ts",
     "build": "npx vite build",
     "typecheck": "npx tsc --noEmit",
     "test": "npx vitest run"

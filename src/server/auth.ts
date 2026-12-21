@@ -1,6 +1,6 @@
 import { sign, verify } from "hono/jwt";
 import type { Context, Next } from "hono";
-import { get } from "./db";
+import { get } from "./db.ts";
 
 export type UserRole = "admin" | "landlord" | "tenant";
 
